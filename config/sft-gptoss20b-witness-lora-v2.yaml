@@ -1,0 +1,56 @@
+# SFT of gpt-oss-20b on accepted teacher investigations (scripts/make_sft_data.py), LoRA, one GPU.
+# v2: data/sft/v2, the same teacher episodes with failed calls and no-call turns removed; otherwise as v1.
+# Built from Halo's examples/sft/gptoss recipe and the gpt-oss LoRA GRPO recipe; launched by scripts/modal_smoke.py::sft
+# from /workspace (Halo's training image), so the template path below resolves there.
+#   torchrun --nproc_per_node=1 scripts/training/sft.py <this config>
+
+# --- Model --- (the GRPO recipe's starting checkpoint, so SFT -> GRPO needs no conversion)
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+reset_sinks: false               # keep the pretrained sinks live, as vLLM serves them
+attn_implementation: flex_attention  # sink-carrying; Hopper has no sink-carrying fused kernel (Halo gpt-oss notes)
+moe_balancing: none              # router frozen under LoRA
+
+# --- Data ---
+dataset:
+- /repo/data/sft/v2/train.jsonl
+test_size: 0.03
+conversation_field: messages
+tools_field: tools
+# The serving template, so the trained render is byte-identical to what vLLM shows the model at evaluation and in GRPO.
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+# Under harmony each tool-call turn renders `<|start|>assistant to=functions.<name>...<|call|>`; this marker trains every
+# call turn through its <|call|> (Halo gpt-oss notes, "Chat templates").
+assistant_message_template: <|start|>assistant
+packing: false                   # refused on flex/eager for this family
+max_length: 12288                # longest row is ~30k chars; rows over this are dropped by the trainer, not truncated
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+merge_expert_lora_on_save: true  # the saved checkpoint is servable by vLLM with no merge step
+
+# --- Schedule ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 5
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true            # MoE runs reentrant GC
+
+# --- Output ---
+output_dir: /ckpt/sft-v2
+save_strategy: steps             # transformers also saves at the last step; a merged save writes a full copy,
+save_steps: 1000                 # so the run (~100 optimizer steps) saves once, at the end
+save_only_model: true
+eval_strategy: steps
+eval_steps: 40
+logging_steps: 5
+logging_first_step: true
+report_to: none

@@ -114,3 +114,9 @@ keys/
 
 # Halo Competition: raw agent sessions stay out of git; the manifest says where the redacted archive goes
 /trajectories/
+
+# The Unreliable Witness (project-local)
+.env
+/cases/
+/runs/
+.venv/

@@ -118,5 +118,5 @@ keys/
 # The Unreliable Witness (project-local)
 .env
 /cases/
-/runs/
-.venv/
+/runs
+/.venv

@@ -80,7 +80,7 @@ gradient_checkpointing_kwargs:
 # --- Output ---
 output_dir: /outputs/grpo-hf-main2   # the job writes to its own disk and syncs here (hf_grpo.py)
 save_strategy: steps
-save_steps: 40                        # merged saves at 40 and 80 (~40 GiB each, in the bucket)
+save_steps: 80                        # one merged save at 80 (~42 GB): two do not fit the bucket's private quota next to sft-v2 (STATUS 3n-bis)
 save_only_model: true
 eval_strategy: "no"
 logging_steps: 1

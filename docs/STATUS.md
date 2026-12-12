@@ -354,6 +354,16 @@ Training reward rose from 0.87 to 0.94. The cases differ at every step, so block
 - **Fix in `hf_grpo.py` (not yet tested):** the trainer writes `output_dir` to the job's disk (`/tmp/out/<name>`). After training, `hf buckets sync` uploads it (huggingface_hub ≥ 2.6 installed into /tmp in the job) and prints local and bucket file counts and bytes, so a mismatch is visible in the log. New output names: `grpo-hf-smoke2` and `grpo-hf-main2`. The broken `grpo-hf-main` and `grpo-hf-smoke` files are still in the bucket (about 33 GB); delete them only with the participant's OK.
 - A stray copy job on Modal (checkpoint-40, partial) was stopped and settled at $0.12.
 
+### 3n-bis. Cause of the lost checkpoints: the bucket's private storage quota (Dec 8) [measured]
+
+The fix test (`grpo-hf-smoke2`, trainer `6b17d715ee3e16bc21b72c8b`) trained its 2 steps and saved checkpoint-2 on the job's own disk: "Model saved … 41.83GB streamed" plus the resume adapter. `hf buckets sync` then uploaded 33.3 GB and stopped with **403 Forbidden: "Private storage limit reached for user jjweii"**.
+
+- At that point the bucket held 95.1 GB: `sft-v2` 42.7, `grpo-hf-main` 28.4, `grpo-hf-smoke` 23.7, and other folders 0.3.
+- The earlier reading, that the bucket mount drops large files, was probably wrong. A quota hit mid-write fits the partial checkpoints of Dec 7 just as well, because each merged checkpoint is about 42 GB.
+- One checkpoint fits only after the broken folders `grpo-hf-main` and `grpo-hf-smoke` (52 GB) are deleted. Two never fit next to `sft-v2`, so the main config now saves at step 80 only.
+- Spend: a first launch failed on a missing data file, `train-L2-s3000-3039.jsonl`, which isn't in git ($0.50). The test itself cost $1.83. HF total is $51.83 of $120.
+- The data builder at the current seed settings gives `train-L2-s3000-3039.jsonl` sha256 89caec96…. The file the smoke runs used (e00610f8…, copied from the old folder) differs; its origin is not yet traced. The main file `train-L2-s3000-3099.jsonl` reproduces exactly (75e0af36…).
+
 ## 3o. Dev scoring plan: base vs SFT v2 vs GRPO, 3 seeds (Dec 7) [plan, not run]
 
 The competition runs our `eval_command` on the base model and on ours, **3 seeds** each (`submission.yaml`: `repeats` at least 3). So every model is scored the same way here.
@@ -372,6 +382,24 @@ The competition runs our `eval_command` on the base model and on ours, **3 seeds
   - volume storage: +80 GiB at $0.09/GiB-month, under $1 until the deadline.
   - Each model reserves its worst case of $3.58 (50 min) in turn. Modal has $17.17 left.
 - **Reported:** per model and level, mean ± range over the 3 seeds for: correct cases, mean score, false accusations, family pass and per-variant results.
+
+### 3p. Dev scores: base vs SFT v2, 3 seeds (Dec 8) [measured]
+
+- **Protocol:** dev families 0–9, 70 cases per level, effort medium, temperature 1.0, seeds 0, 1 and 2, on Modal 1×H100.
+- **Format:** each cell is the mean over the 3 seeds, with the three per-seed values in brackets.
+- **Files:** `runs/base20b-t1-1796725366.json` and `runs/sftv2-t1-1796725793.json`.
+
+| Model | Level | Correct cases (of 70) | Mean score | False accusations | Family pass (of 10) |
+|---|---|---|---|---|---|
+| base gpt-oss-20b | L1 | 9.7 [10, 9, 10] | 0.423 [0.459, 0.337, 0.474] | 1.0 [1, 0, 2] | 0 |
+| base gpt-oss-20b | L2 | 11.7 [11, 14, 10] | 0.480 [0.592, 0.357, 0.491] | 4.0 [2, 7, 3] | 0 |
+| SFT v2 | L1 | 47.0 [46, 46, 49] | 0.930 [0.916, 0.954, 0.920] | 0 [0, 0, 0] | 0 |
+| SFT v2 | L2 | 30.0 [26, 32, 32] | 0.794 [0.777, 0.801, 0.802] | 0 [0, 0, 0] | 0 |
+
+- **Base model:** it often never calls a tool. Between 2 and 13 cases per run end with `no_tool_call`.
+- **SFT v2:** almost always submits a finding. Its weakest variants are B and F; at L2 they are 0–1 correct of 10.
+- **Family pass:** 0 for both models, since every family has at least one miss.
+- **Cost:** base $1.74 and SFT v2 $0.81 (container-measured). Modal total is $15.56 of $30.
 
 ## 4. Not yet run
 

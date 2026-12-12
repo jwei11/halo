@@ -37,6 +37,7 @@ def main():
     random.Random(a.shuffle_seed).shuffle(rows)
     last = a.first + a.count - 1
     out = os.path.join(ROOT, "data", "grpo", f"train-L{a.level}-s{a.first}-{last}.jsonl")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")

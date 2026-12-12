@@ -383,23 +383,41 @@ The competition runs our `eval_command` on the base model and on ours, **3 seeds
   - Each model reserves its worst case of $3.58 (50 min) in turn. Modal has $17.17 left.
 - **Reported:** per model and level, mean ± range over the 3 seeds for: correct cases, mean score, false accusations, family pass and per-variant results.
 
-### 3p. Dev scores: base vs SFT v2, 3 seeds (Dec 8) [measured]
+### 3p. Dev scores: base vs SFT v2 vs GRPO-80, 3 seeds (Dec 8 and Dec 11) [measured]
 
 - **Protocol:** dev families 0–9, 70 cases per level, effort medium, temperature 1.0, seeds 0, 1 and 2, on Modal 1×H100.
 - **Format:** each cell is the mean over the 3 seeds, with the three per-seed values in brackets.
-- **Files:** `runs/base20b-t1-1796725366.json` and `runs/sftv2-t1-1796725793.json`.
+- **Files:** `runs/base20b-t1-1796725366.json`, `runs/sftv2-t1-1796725793.json` and `runs/grpo80-t1-1797041748.json`.
+- **GRPO-80** is checkpoint-80 of the Dec 8 rerun (`grpo-hf-main2`), the headline model chosen before scoring.
+
+**Mean score over all 6 runs** (both levels, 3 seeds): base **0.4516**, SFT v2 **0.8619**, GRPO-80 **0.9322**.
 
 | Model | Level | Correct cases (of 70) | Mean score | False accusations | Family pass (of 10) |
 |---|---|---|---|---|---|
 | base gpt-oss-20b | L1 | 9.7 [10, 9, 10] | 0.423 [0.459, 0.337, 0.474] | 1.0 [1, 0, 2] | 0 |
 | base gpt-oss-20b | L2 | 11.7 [11, 14, 10] | 0.480 [0.592, 0.357, 0.491] | 4.0 [2, 7, 3] | 0 |
 | SFT v2 | L1 | 47.0 [46, 46, 49] | 0.930 [0.916, 0.954, 0.920] | 0 [0, 0, 0] | 0 |
-| SFT v2 | L2 | 30.0 [26, 32, 32] | 0.794 [0.777, 0.801, 0.802] | 0 [0, 0, 0] | 0 |
+| SFT v2 | L2 | 30.0 [26, 32, 32] | 0.793 [0.777, 0.801, 0.802] | 0 [0, 0, 0] | 0 |
+| GRPO-80 | L1 | 50.3 [49, 48, 54] | 0.957 [0.963, 0.960, 0.948] | 0 [0, 0, 0] | 0 |
+| GRPO-80 | L2 | 38.7 [42, 36, 38] | 0.907 [0.908, 0.926, 0.888] | 0 [0, 0, 0] | 0 |
+
+Correct cases per variant, summed over the 3 seeds (each variant has 10 cases per seed, so 30 is the maximum):
+
+| Model | Level | A | B | C | D | E | F | G |
+|---|---|---|---|---|---|---|---|---|
+| base | L1 | 14 | 0 | 0 | 1 | 0 | 0 | 14 |
+| base | L2 | 14 | 0 | 0 | 4 | 1 | 0 | 16 |
+| SFT v2 | L1 | 28 | 12 | 17 | 22 | 26 | 9 | 27 |
+| SFT v2 | L2 | 27 | 2 | 6 | 12 | 16 | 1 | 26 |
+| GRPO-80 | L1 | 29 | 10 | 24 | 20 | 29 | 12 | 27 |
+| GRPO-80 | L2 | 29 | 6 | 11 | 17 | 21 | 3 | 29 |
 
 - **Base model:** it often never calls a tool. Between 2 and 13 cases per run end with `no_tool_call`.
-- **SFT v2:** almost always submits a finding. Its weakest variants are B and F; at L2 they are 0–1 correct of 10.
-- **Family pass:** 0 for both models, since every family has at least one miss.
-- **Cost:** base $1.74 and SFT v2 $0.81 (container-measured). Modal total is $15.56 of $30.
+- **SFT v2:** almost always submits a finding. Its weakest variants are B and F.
+- **GRPO-80 vs SFT v2:** the gain is mostly at L2, with +8.7 correct cases and +0.114 mean score. At L1 it is +3.3 cases and +0.027. GRPO trained on L2 cases only. B (L1 12 → 10) and D (L1 22 → 20) dropped slightly. With 3 seeds, a difference of 2 per 30 is within seed noise; this has not been tested for significance.
+- **No false accusations** by SFT v2 or GRPO-80 in any of their 12 runs. The base model made 15 across 6 runs.
+- **Family pass:** 0 for all three models, since every family has at least one miss, usually in B or F.
+- **Cost:** base $1.74, SFT v2 $0.81 and GRPO-80 $0.73 (container-measured), plus the GRPO copy to Modal ($0.11). After a reconcile with Modal's metered billing on Dec 11 (compute, storage and egress), Modal is at $17.87 of $30, all covered by credits.
 
 ## 4. Not yet run
 

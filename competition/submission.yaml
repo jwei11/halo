@@ -99,7 +99,7 @@ optimization:
   category: ""
   # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
   # explain why in `dataset_reason`.
-  dataset: ""
+  dataset: "https://huggingface.co/datasets/jjweii/unreliable-witness-data"
   subset: ""
   dataset_reason: ""
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
@@ -109,11 +109,11 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/jjweii/gpt-oss-20b-unreliable-witness"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "config/grpo-gptoss20b-witness-hf-main.yaml"            # path of the Halo config you trained with
   command: "python scripts/hf_grpo.py --config config/grpo-gptoss20b-witness-hf-main.yaml --timeout-min 330"           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
+  dataset: "https://huggingface.co/datasets/jjweii/unreliable-witness-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "scripts/make_teacher_data.py, scripts/make_sft_data.py, scripts/make_grpo_data.py"      # path of the code that generated it
   generated_with: ["nebius: openai/gpt-oss-120b"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python scripts/witness_eval.py --model <model>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.

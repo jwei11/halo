@@ -8,7 +8,7 @@ grades it with the deterministic grader (witness/grader.py). All training data c
 whose log styles, summary templates and wording are disjoint from dev's; any other `--families` range gives fresh dev cases.
 
     python scripts/witness_eval.py --model unsloth/gpt-oss-20b-BF16          # the base model
-    python scripts/witness_eval.py --model jwei11/gpt-oss-20b-unreliable-witness   # ours
+    python scripts/witness_eval.py --model jjweii/gpt-oss-20b-unreliable-witness   # ours
 
 One call runs seeds 0, 1 and 2 at temperature 1.0 on levels 1 and 2 (6 runs of 70 cases, one model load), and writes
 <out>/results.json plus a summary table. The headline metric is the mean case score in [0, 1] over all 6 runs; a false

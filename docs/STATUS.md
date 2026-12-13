@@ -462,3 +462,8 @@ Each counts only if it changes the result and we can quantify it.
 3. *Writeup host.* Allowed by the rules (HF Space or Lovable); the Gradio demo stays on the HF Space.
 
 Recommendation: Firecrawl #1, and Lovable #1 + #2, start now. They improve the result whatever the track outcome. The rest are optional.
+
+### §3q Reproduction from the public model (Dec 13, measured)
+`scripts/witness_eval.py --model jjweii/gpt-oss-20b-unreliable-witness`, defaults (3 seeds × L1,L2, dev families 0-9), in the vLLM image on 1 H100 on Modal, no tokens:
+mean score **0.9369** (reported 0.9322); L1 0.967, 51.7/70 correct; L2 0.907, 39.0/70 correct; 0 false accusations; family pass 0/10.
+Two earlier attempts failed before scoring: the Hub dropped the connection during vLLM's single download try. witness_eval.py now prefetches the model with up to 5 retries.

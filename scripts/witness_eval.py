@@ -30,6 +30,22 @@ TEMPLATE = os.path.join(ROOT, "jinja-templates", "gpt-oss", "gpt-oss-harmony.jin
 SERVED = "gpt-oss-20b"
 
 
+def prefetch(model: str, tries: int = 5) -> None:
+    """Download a Hub model before vLLM starts, retrying dropped connections (vLLM itself tries once)."""
+    if os.path.isdir(model):
+        return
+    from huggingface_hub import snapshot_download
+    for i in range(1, tries + 1):
+        try:
+            snapshot_download(model, max_workers=4)
+            return
+        except Exception as e:  # network errors: Hub disconnects, timeouts
+            if i == tries:
+                raise
+            print(f"download attempt {i} failed ({type(e).__name__}: {e}); retrying in {30 * i}s", flush=True)
+            time.sleep(30 * i)
+
+
 def serve(model: str, port: int, log: str) -> subprocess.Popen:
     """Start vLLM with the gpt-oss tool and reasoning parsers that ship in Halo's vLLM image; wait until it answers."""
     env = dict(os.environ)
@@ -84,6 +100,7 @@ def main():
     a.out = a.out or os.path.join(ROOT, "runs", f"eval-{a.model.strip('/').replace('/', '_')}-{int(time.time())}")
     os.makedirs(a.out, exist_ok=True)
 
+    prefetch(a.model)
     proc = serve(a.model, a.port, os.path.join(a.out, "vllm.log"))
     runs = {}
     try:

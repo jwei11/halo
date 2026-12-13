@@ -33,6 +33,8 @@ def check(model: str, args: str) -> dict:
     print("$", " ".join(cmd), flush=True)
     r = subprocess.run(cmd, cwd="/repo")
     res = open("/tmp/eval/results.json").read() if os.path.exists("/tmp/eval/results.json") else ""
+    if r.returncode and os.path.exists("/tmp/eval/vllm.log"):
+        print("--- vllm.log (tail) ---\n" + open("/tmp/eval/vllm.log").read()[-6000:], flush=True)
     return {"rc": r.returncode, "results": res, "seconds": time.time() - t0}
 
 

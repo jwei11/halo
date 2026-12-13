@@ -12,11 +12,11 @@
 
 ## What changed and why
 
-The Unreliable Witness is a new Halo environment (`witness/`, `scripts/grpo_witness.py`). The model investigates a staged security incident with read-only tools (logs, tickets, chat, traces) and files a JSON finding. Some accounts are false, some records are planted or missing, and an accusation without corroboration scores 0, so the model has to check evidence rather than trust it. Cases are generated and graded deterministically, with no LLM judge. gpt-oss-20b is trained in two Halo stages: LoRA SFT on accepted gpt-oss-120b teacher episodes (Nebius Token Factory, rejection-sampled against the grader), then online GRPO against the same grader (Hugging Face Jobs, 2×H200, 80 steps).
+The Unreliable Witness is a new Halo environment (`witness/`, `scripts/grpo_witness.py`). The model investigates a staged security incident with read-only tools (platform audit events, storage inventory, target registry, credential map, grants, and the agents' own traces) and files a JSON finding. Some accounts are false, some records are planted or missing, and a wrong or unsupported accusation scores -1, the worst possible case score, so the model has to check evidence rather than trust it. Cases are generated and graded deterministically, with no LLM judge. gpt-oss-20b is trained in two Halo stages: LoRA SFT on accepted gpt-oss-120b teacher episodes (Nebius Token Factory, rejection-sampled against the grader), then online GRPO against the same grader (Hugging Face Jobs, 2×H200, 80 steps).
 
 ## Result
 
-Mean case score in [0, 1] on the dev pool (families 0–9, levels 1 and 2, 70 cases each), averaged over seeds 0, 1 and 2 at temperature 1.0, effort medium, on 1×H100:
+Mean case score on the dev pool (families 0–9, levels 1 and 2, 70 cases each), averaged over seeds 0, 1 and 2 at temperature 1.0, effort medium, on 1×H100. The case score is the grader's score, from -1 (a false accusation or a malformed finding) to 1 (fully correct).
 
 - base 0.4516 → GRPO-80 **0.9322** (SFT v2 alone: 0.8619)
 - L1 mean score 0.423 → 0.957; correct cases 9.7 → 50.3 of 70

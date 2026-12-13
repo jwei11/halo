@@ -34,7 +34,7 @@ partner_tracks: ["modal", "nebius"]
 title: "The Unreliable Witness: gpt-oss-20b learns to investigate incidents without trusting planted evidence"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "A new Halo environment: the model investigates a staged security incident with read-only tools (logs, tickets, chat, traces) and must file a JSON finding. Some witnesses lie, some records are planted or missing, and accusing someone without corroboration scores 0. Cases are generated and graded deterministically (witness/). gpt-oss-20b is trained with Halo SFT (LoRA) on accepted gpt-oss-120b teacher episodes, then with Halo online GRPO against the same grader."
+description: "A new Halo environment: the model investigates a staged security incident with read-only tools (platform audit events, storage inventory, target registry, credential map, grants, and the agents' own traces) and must file a JSON finding. Some witnesses lie, some records are planted or missing, and a wrong or unsupported accusation scores -1, the worst possible case score. Cases are generated and graded deterministically (witness/). gpt-oss-20b is trained with Halo SFT (LoRA) on accepted gpt-oss-120b teacher episodes, then with Halo online GRPO against the same grader."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -69,7 +69,7 @@ run:
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
   metric: "mean case score on the dev pool (families 0-9, levels 1 and 2, 140 cases), mean of seeds 0, 1, 2"        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: "score in [0, 1]"
+  unit: "grader score per case, -1 to 1"
   baseline: 0.4516    # headline number WITHOUT your change (base commit, or the base model)
   value: 0.9322       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.

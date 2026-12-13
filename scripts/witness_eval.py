@@ -11,8 +11,9 @@ whose log styles, summary templates and wording are disjoint from dev's; any oth
     python scripts/witness_eval.py --model jjweii/gpt-oss-20b-unreliable-witness   # ours
 
 One call runs seeds 0, 1 and 2 at temperature 1.0 on levels 1 and 2 (6 runs of 70 cases, one model load), and writes
-<out>/results.json plus a summary table. The headline metric is the mean case score in [0, 1] over all 6 runs; a false
-accusation scores 0, a cautious "insufficient evidence" on an undecidable case scores well (see witness/grader.py).
+<out>/results.json plus a summary table. The headline metric is the mean case score over all 6 runs: the grader's score
+per case, from -1 (a false accusation or a malformed finding) to 1 (fully correct); see witness/grader.py. GRPO's reward
+is this score mapped to [0, 1].
 """
 import argparse
 import json

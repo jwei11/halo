@@ -42,4 +42,4 @@ Family pass is still 0. Variants B and F (corroborating the agents' own accounts
 
 ## Acknowledgment
 
-- Rules read and accepted by: <!-- @jwei11, YYYY-MM-DD: to be filled by the participant -->
+- Rules read and accepted by: @jwei11, 2026-12-13

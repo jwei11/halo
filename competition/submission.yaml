@@ -99,7 +99,7 @@ optimization:
   category: ""
   # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
   # explain why in `dataset_reason`.
-  dataset: "https://huggingface.co/datasets/jjweii/unreliable-witness-data"
+  dataset: ""
   subset: ""
   dataset_reason: ""
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your

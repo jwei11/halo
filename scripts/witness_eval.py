@@ -95,9 +95,11 @@ def main():
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--port", type=int, default=8000)
-    ap.add_argument("--out", default=None, help="default: runs/eval-<model>-<time>")
+    ap.add_argument("--out", default=None, help="default: <system temp dir>/witness-eval-<model>-<time>")
     a = ap.parse_args()
-    a.out = a.out or os.path.join(ROOT, "runs", f"eval-{a.model.strip('/').replace('/', '_')}-{int(time.time())}")
+    # outside the checkout: the rerun must not write into the repository tree
+    a.out = a.out or os.path.join(tempfile.gettempdir(),
+                                  f"witness-eval-{a.model.strip('/').replace('/', '_')}-{int(time.time())}")
     os.makedirs(a.out, exist_ok=True)
 
     prefetch(a.model)
